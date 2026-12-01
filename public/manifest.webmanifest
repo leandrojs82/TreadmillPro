@@ -1,0 +1,18 @@
+{
+  "name": "TreadmillPro - Treino Inteligente na Esteira",
+  "short_name": "TreadmillPro",
+  "description": "Construtor de treinos estruturados, Modo Esteira de alto contraste e histórico offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

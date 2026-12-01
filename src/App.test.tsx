@@ -1,0 +1,152 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import { workoutAudio } from './utils/audio';
+import '@testing-library/jest-dom/vitest';
+
+describe('TreadmillPro App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('renders preset workouts and blocks saving when builder exceeds maxDurationMinutes', () => {
+    render(<App />);
+
+    expect(screen.getByText('Pirâmide 30 min')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Novo Treino/i }));
+
+    const titleInput = screen.getByPlaceholderText('Ex: Pirâmide 30 min');
+    fireEvent.change(titleInput, { target: { value: 'Treino Teste 10m' } });
+
+    const maxDurationInput = screen.getByLabelText(/Trava de Tempo Máximo/i);
+    fireEvent.change(maxDurationInput, { target: { value: '10' } });
+
+    // Default blocks are 5 + 5 + 4 = 14 min > 10 min limit -> should show alert and disable Save
+    expect(screen.getByRole('alert')).toHaveTextContent(/ultrapassa a trava máxima/i);
+    const saveBtn = screen.getByRole('button', { name: /Salvar Treino/i });
+    expect(saveBtn).toBeDisabled();
+
+    // Increasing limit to 15 allows saving
+    fireEvent.change(maxDurationInput, { target: { value: '15' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(saveBtn).toBeEnabled();
+
+    fireEvent.click(saveBtn);
+    expect(screen.getByText('Treino Teste 10m')).toBeInTheDocument();
+  });
+
+  it('runs player countdown, triggers audio beeps in last 5s, shows last-10s warning, completes to summary, and saves history', () => {
+    vi.useFakeTimers();
+    const beepSpy = vi.spyOn(workoutAudio, 'playCountdownBeep').mockImplementation(() => {});
+    const chimeSpy = vi.spyOn(workoutAudio, 'playTransitionChime').mockImplementation(() => {});
+    const fanfareSpy = vi.spyOn(workoutAudio, 'playCompletionFanfare').mockImplementation(() => {});
+
+    // Seed a fast 12-second workout to test full lifecycle cleanly
+    localStorage.setItem(
+      'treadmillpro.workouts.v1',
+      JSON.stringify([
+        {
+          id: 'fast-test',
+          title: 'Sprint Rápido',
+          maxDurationMinutes: 5,
+          blocks: [
+            {
+              id: 'b1',
+              type: 'Tiro',
+              speed: 12.0,
+              durationMinutes: 0,
+              durationSeconds: 12,
+              incline: 2,
+            },
+            {
+              id: 'b2',
+              type: 'Desaquecimento',
+              speed: 6.0,
+              durationMinutes: 0,
+              durationSeconds: 5,
+              incline: 0,
+            },
+          ],
+        },
+      ])
+    );
+
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar Treino/i }));
+
+    expect(screen.getByTestId('player-speed')).toHaveTextContent('12.0');
+    expect(screen.getByTestId('player-incline')).toHaveTextContent('2%');
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:12');
+    expect(screen.getByTestId('next-phase-banner')).toHaveTextContent('6.0 km/h');
+
+    // Advance 3 seconds -> 9s remaining -> triggers last-10s warning
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:09');
+    expect(screen.getByRole('status')).toHaveTextContent(/ÚLTIMOS 10 SEGUNDOS/i);
+
+    // Advance remaining 9 seconds of block 1 -> plays 5..1 beeps + transition chime -> block 2
+    act(() => {
+      vi.advanceTimersByTime(9000);
+    });
+    expect(beepSpy).toHaveBeenCalledTimes(5);
+    expect(chimeSpy).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('player-speed')).toHaveTextContent('6.0');
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:05');
+
+    // Advance 5 seconds of block 2 -> completes workout -> opens summary
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(fanfareSpy).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Treino Concluído!')).toBeInTheDocument();
+
+    // Override distance manually and save to history
+    const distanceInput = screen.getByLabelText(/Distância final em km/i);
+    fireEvent.change(distanceInput, { target: { value: '0.50' } });
+    expect(screen.getByTestId('summary-distance')).toHaveTextContent('0,50 km');
+
+    fireEvent.click(screen.getByRole('button', { name: /Salvar no Histórico/i }));
+
+    expect(screen.getByText('Histórico de Treinos')).toBeInTheDocument();
+    expect(screen.getByText('Sprint Rápido')).toBeInTheDocument();
+    expect(screen.getByText('Distância ajustada')).toBeInTheDocument();
+  });
+
+  it('supports pause/resume, mute toggle, skip block, and deleting workouts', () => {
+    vi.useFakeTimers();
+    render(<App />);
+
+    // Delete a preset workout with confirmation
+    fireEvent.click(screen.getByRole('button', { name: /Excluir Caminhada em Rampa 25 min/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar/i }));
+    expect(screen.queryByText('Caminhada em Rampa 25 min')).not.toBeInTheDocument();
+
+    // Start Pirâmide 30 min
+    const startButtons = screen.getAllByRole('button', { name: /Iniciar Treino/i });
+    fireEvent.click(startButtons[0]);
+
+    // Pause and verify timer doesn't tick
+    fireEvent.click(screen.getByRole('button', { name: /Pausar treino/i }));
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('05:00');
+
+    // Mute toggle
+    fireEvent.click(screen.getByRole('button', { name: /Desativar som/i }));
+    expect(screen.getByRole('button', { name: /Ativar som/i })).toBeInTheDocument();
+
+    // Skip block moves to block 2 (8.5 km/h)
+    fireEvent.click(screen.getByRole('button', { name: /Pular bloco atual/i }));
+    expect(screen.getByTestId('player-speed')).toHaveTextContent('8.5');
+  });
+});
