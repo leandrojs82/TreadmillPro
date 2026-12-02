@@ -325,15 +325,8 @@ export function TreadmillPlayer({
             isWarningWindow ? 'is-warning-border' : ''
           }`}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              flexWrap: 'wrap',
-            }}
-          >
+          <div className="player-phase-header">
+
             <span
               className={`pill ${theme.badgeClass}`}
               style={{ fontSize: '1rem', padding: '6px 16px', letterSpacing: '0.04em' }}
@@ -351,7 +344,7 @@ export function TreadmillPlayer({
           </div>
 
           {/* Countdown Timer */}
-          <div>
+          <div className="player-timer">
             <div className="player-metric-label" style={{ marginBottom: '6px' }}>
               Tempo Restante da Fase
             </div>
