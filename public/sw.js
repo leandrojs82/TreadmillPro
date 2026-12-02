@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = 'treadmillpro-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 
 const BASE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', BASE_URL).href;
