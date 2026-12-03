@@ -1,62 +1,54 @@
-
-
-\## Screenshots
-
-
-
-\### Tela principal
+﻿\# Capturas de Tela — TreadmillPro
 
 
 
-!\[Tela principal](docs/screenshots/dashboard.png)
+Este diretório contém registros visuais das
+
+funcionalidades do TreadmillPro.
 
 
 
-\### Criação de treino
+\## Catálogo
 
 
 
-!\[Criação de treino](docs/screenshots/criacao-treino.png)
+| Arquivo | Descrição |
+|---|---|
+| \[tela-desktop.png](tela-desktop.png) | Interface desktop |
+| \[tela-mobile.png](tela-mobile.png) | Interface mobile |
+| \[tela-paisagem.png](tela-paisagem.png) | Player em paisagem |
+| \[pwa-windows.png](pwa-windows.png) | PWA instalada no Windows |
+| \[pwa-android.png](pwa-android.png) | PWA instalada no Android |
+| \[modo-offline.png](modo-offline.png) | Funcionamento offline |
+| \[historico.png](historico.png) | Histórico de atividades |
 
 
 
-\### Execução do treino
+\## Ambiente homologado
 
 
 
-!\[Execução do treino](docs/screenshots/execucao-treino.png)
+\- Windows com Google Chrome.
+
+\- Android Redmi com Google Chrome.
+
+\- Aplicação publicada no GitHub Pages.
+
+\- Service Worker com cache treadmillpro-v3.
+
+\- Orientações retrato e paisagem.
 
 
 
-\### Histórico
+\## Aplicação
 
 
 
-!\[Histórico](docs/screenshots/historico.png)
+https://leandrojs82.github.io/TreadmillPro/
 
 
 
-\### Versão mobile
-
-
-
-!\[Versão mobile](docs/screenshots/mobile.png)
-
-
-
-\### Lighthouse Mobile
-
-
-
-!\[Lighthouse Mobile](docs/screenshots/lighthouse-mobile.png)
-
-
-
-\### Lighthouse Desktop
-
-
-
-!\[Lighthouse Desktop](docs/screenshots/lighthouse-desktop.png)
+\[Retornar à documentação principal](../../README.md)
 
 
 
