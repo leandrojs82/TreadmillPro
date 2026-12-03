@@ -1,8 +1,8 @@
-﻿\# Documentação de Testes — TreadmillPro
+﻿# Documentação de Testes — TreadmillPro
 
 
 
-\## 1. Objetivo
+## 1. Objetivo
 
 
 
@@ -10,7 +10,7 @@ Documentar as estratégias de teste, os ambientes homologados, os resultados reg
 
 
 
-\## 2. Estratégia de testes
+## 2. Estratégia de testes
 
 
 
@@ -18,19 +18,19 @@ O projeto utiliza diferentes formas de validação:
 
 
 
-\- Testes automatizados.
-\- Testes funcionais manuais.
-\- Testes de regressão.
-\- Testes de responsividade.
-\- Testes em dispositivos reais.
-\- Testes de funcionamento offline.
-\- Auditoria de dependências.
-\- Auditoria Lighthouse.
-\- Validação do pipeline CI/CD.
+- Testes automatizados.
+- Testes funcionais manuais.
+- Testes de regressão.
+- Testes de responsividade.
+- Testes em dispositivos reais.
+- Testes de funcionamento offline.
+- Auditoria de dependências.
+- Auditoria Lighthouse.
+- Validação do pipeline CI/CD.
 
 
 
-\## 3. Ferramentas
+## 3. Ferramentas
 
 
 
@@ -47,11 +47,11 @@ O projeto utiliza diferentes formas de validação:
 
 
 
-\## 4. Testes automatizados
+## 4. Testes automatizados
 
 
 
-\### Arquivos de teste
+### Arquivos de teste
 
 
 
@@ -63,7 +63,7 @@ O projeto utiliza diferentes formas de validação:
 
 
 
-\### Execução
+### Execução
 
 
 
@@ -81,9 +81,9 @@ Resultado esperado:
 
 
 
-\- Dois arquivos de teste aprovados.
-\- Sete testes aprovados.
-\- Nenhuma falha.
+- Dois arquivos de teste aprovados.
+- Sete testes aprovados.
+- Nenhuma falha.
 
 
 
@@ -91,7 +91,7 @@ A quantidade de testes não representa uma medição percentual da cobertura do 
 
 
 
-\## 5. Validação do build
+## 5. Validação do build
 
 
 
@@ -107,14 +107,14 @@ Critérios de aprovação:
 
 
 
-\- Compilação TypeScript sem erros.
-\- Build Vite concluído.
-\- Diretório dist gerado.
-\- Recursos necessários à publicação presentes.
+- Compilação TypeScript sem erros.
+- Build Vite concluído.
+- Diretório dist gerado.
+- Recursos necessários à publicação presentes.
 
 
 
-\## 6. Auditoria de segurança
+## 6. Auditoria de segurança
 
 
 
@@ -134,7 +134,7 @@ Novas auditorias devem ser executadas antes de cada release, pois vulnerabilidad
 
 
 
-\## 7. Homologações realizadas
+## 7. Homologações realizadas
 
 
 
@@ -153,7 +153,7 @@ Os resultados representam registros de homologações manuais realizadas durante
 
 
 
-\## 8. Ambientes homologados
+## 8. Ambientes homologados
 
 
 
@@ -168,7 +168,7 @@ Os resultados representam registros de homologações manuais realizadas durante
 
 
 
-\## 9. Cenários funcionais de regressão
+## 9. Cenários funcionais de regressão
 
 
 
@@ -192,7 +192,7 @@ Os resultados representam registros de homologações manuais realizadas durante
 
 
 
-\## 10. Cenário de validação da distância
+## 10. Cenário de validação da distância
 
 
 
@@ -214,17 +214,17 @@ Resultados esperados:
 
 
 
-\- Duração total: 5 minutos.
+- Duração total: 5 minutos.
 
-\- Distância prevista: 0,45 km.
+- Distância prevista: 0,45 km.
 
-\- Velocidade média prevista: 5,4 km/h.
+- Velocidade média prevista: 5,4 km/h.
 
-\- Velocidade máxima configurada: 9 km/h.
+- Velocidade máxima configurada: 9 km/h.
 
-\- Inclinação média prevista: 1%.
+- Inclinação média prevista: 1%.
 
-\- Inclinação máxima configurada: 3%.
+- Inclinação máxima configurada: 3%.
 
 
 
@@ -236,11 +236,11 @@ As demais métricas são valores teóricos de referência.
 
 
 
-\## 11. Testes do Service Worker
+## 11. Testes do Service Worker
 
 
 
-\### Validação de sintaxe
+### Validação de sintaxe
 
 
 
@@ -252,7 +252,7 @@ node --check public/sw.js
 
 
 
-\### Validação em produção
+### Validação em produção
 
 
 
@@ -297,7 +297,7 @@ Resultado esperado para a implementação atual:
 
 
 
-\## 12. Testes offline
+## 12. Testes offline
 
 
 
@@ -333,7 +333,7 @@ Resultado registrado: 39/39 critérios aprovados.
 
 
 
-\## 13. Testes de responsividade
+## 13. Testes de responsividade
 
 
 
@@ -356,15 +356,15 @@ Critérios:
 
 
 
-\- Indicadores legíveis.
+- Indicadores legíveis.
 
-\- Controles acessíveis.
+- Controles acessíveis.
 
-\- Ausência de rolagem horizontal indevida.
+- Ausência de rolagem horizontal indevida.
 
-\- Ausência de cortes nas informações essenciais.
+- Ausência de cortes nas informações essenciais.
 
-\- Preservação do estado durante a rotação.
+- Preservação do estado durante a rotação.
 
 
 
@@ -372,107 +372,148 @@ O modo paisagem foi homologado em dispositivo Android real.
 
 
 
-\## 14. Auditoria Lighthouse
+
+## Auditoria Lighthouse final — v1.0.0
+
+**Data:** 03/12/2026
+
+**Ambiente:** GitHub Pages — produção
+
+**Metodologia:** três auditorias Mobile e três auditorias Desktop,
+utilizando o Google Chrome sem interferência de extensões.
+
+### Resultados Mobile
+
+| Categoria | Teste 1 | Teste 2 | Teste 3 | Mediana |
+|---|---:|---:|---:|---:|
+| Performance | 100 | 100 | 100 | 100 |
+| Accessibility | 100 | 100 | 100 | 100 |
+| Best Practices | 100 | 100 | 100 | 100 |
+| SEO | 100 | 100 | 100 | 100 |
+
+### Resultados Desktop
+
+| Categoria | Teste 1 | Teste 2 | Teste 3 | Mediana |
+|---|---:|---:|---:|---:|
+| Performance | 100 | 100 | 100 | 100 |
+| Accessibility | 100 | 100 | 100 | 100 |
+| Best Practices | 100 | 100 | 100 | 100 |
+| SEO | 100 | 100 | 100 | 100 |
+
+### Critérios de aprovação
+
+| Categoria | Meta mínima | Mobile | Desktop |
+|---|---:|---:|---:|
+| Performance | 90 | 100 | 100 |
+| Accessibility | 95 | 100 | 100 |
+| Best Practices | 95 | 100 | 100 |
+| SEO | 90 | 100 | 100 |
+
+Resultado: 8 de 8 metas atingidas.
+
+### Condições verificadas
+
+- Aplicação publicada em produção.
+- Conexão HTTPS.
+- Ausência de interferência de extensões.
+- Service Worker ativo.
+- Cache treadmillpro-v3 confirmado.
+- Console sem erros durante a homologação.
+- Seis relatórios Lighthouse salvos.
+
+### Conclusão
+
+A aplicação atingiu 100 pontos em todas as categorias
+nas seis auditorias realizadas.
+
+Os resultados foram obtidos após a implementação
+do modo paisagem e a atualização do Service Worker.
+
+A avaliação está limitada aos ambientes e condições testados.
+
+## 15. Critérios para futuras releases
+
+- \[ ] Dependências instaladas corretamente.
+
+- \[ ] Auditoria de segurança executada.
+
+- \[ ] Testes automatizados aprovados.
+
+- \[ ] Build de produção aprovado.
+
+- \[ ] Service Worker validado.
+
+- \[ ] Regressão funcional aprovada.
+
+- \[ ] Funcionamento offline validado.
+
+- \[ ] Responsividade validada.
+
+- \[ ] Lighthouse dentro das metas.
+
+- \[ ] Documentação atualizada.
+
+- \[ ] CI/CD aprovado.
+
+- \[ ] Versão e CHANGELOG atualizados.
 
 
 
-Resultados históricos anteriores à implementação do modo paisagem:
+## 16. Limitações dos testes atuais
 
 
 
-| Categoria | Mobile | Desktop |
-|---|---:|---:|
-| Performance | 100 | 100 |
-| Acessibilidade | 100 | 100 |
-| Boas práticas | 100 | 100 |
-| SEO | 100 | 100 |
+- Cobertura percentual de código ainda não mensurada.
+
+- Ausência de homologação em dispositivo iOS real.
+
+- Ausência de uma suíte automatizada completa de testes ponta a ponta.
+
+- Dependência de testes manuais para determinados recursos da PWA.
+
+- Resultados do Lighthouse sujeitos às condições de execução.
 
 
 
-Uma nova auditoria deverá ser realizada antes da release oficial v1.0.0.
+## 17. Possíveis melhorias
 
 
 
-Metas de qualidade:
+- Medição de cobertura de código.
+
+- Ampliação dos testes unitários.
+
+- Testes de integração adicionais.
+
+- Testes automatizados ponta a ponta com Playwright.
+
+- Automação de testes de responsividade.
+
+- Auditorias Lighthouse automatizadas.
 
 
 
-| Categoria | Meta mínima |
-|---|---:|
-| Performance | 90 |
-| Acessibilidade | 95 |
-| Boas práticas | 95 |
-| SEO | 90 |
+---
 
+## Validação técnica final da release
 
+| Procedimento | Resultado |
+|---|---|
+| npm ci | Aprovado |
+| npm audit | 0 vulnerabilidades detectadas |
+| npm audit --omit=dev | 0 vulnerabilidades detectadas |
+| npm ls --all | Sem inconsistências identificadas |
+| npm test | 7/7 aprovados |
+| node --check public/sw.js | Aprovado |
+| Validação JSON do manifesto | Aprovada |
+| npm run build | Aprovado |
+| git diff --check | Aprovado |
+| Verificação preliminar de credenciais | Aprovada |
 
-\## 15. Critérios para futuras releases
+A homologação técnica final obteve 25 de 25 critérios aprovados.
 
+A cobertura percentual dos testes não foi medida.
+A verificação de credenciais não substitui uma auditoria
+especializada de segurança.
 
-
-\- \[ ] Dependências instaladas corretamente.
-
-\- \[ ] Auditoria de segurança executada.
-
-\- \[ ] Testes automatizados aprovados.
-
-\- \[ ] Build de produção aprovado.
-
-\- \[ ] Service Worker validado.
-
-\- \[ ] Regressão funcional aprovada.
-
-\- \[ ] Funcionamento offline validado.
-
-\- \[ ] Responsividade validada.
-
-\- \[ ] Lighthouse dentro das metas.
-
-\- \[ ] Documentação atualizada.
-
-\- \[ ] CI/CD aprovado.
-
-\- \[ ] Versão e CHANGELOG atualizados.
-
-
-
-\## 16. Limitações dos testes atuais
-
-
-
-\- Cobertura percentual de código ainda não mensurada.
-
-\- Ausência de homologação em dispositivo iOS real.
-
-\- Ausência de uma suíte automatizada completa de testes ponta a ponta.
-
-\- Dependência de testes manuais para determinados recursos da PWA.
-
-\- Resultados do Lighthouse sujeitos às condições de execução.
-
-
-
-\## 17. Possíveis melhorias
-
-
-
-\- Medição de cobertura de código.
-
-\- Ampliação dos testes unitários.
-
-\- Testes de integração adicionais.
-
-\- Testes automatizados ponta a ponta com Playwright.
-
-\- Automação de testes de responsividade.
-
-\- Auditorias Lighthouse automatizadas.
-
-
-
-\---
-
-
-
-\[Retornar ao README principal](../README.md)
-
+[Retornar ao README principal](../README.md)

@@ -266,18 +266,78 @@ Resultados registrados durante o desenvolvimento:
 
 ### Lighthouse
 
-Resultados registrados antes da implementação do modo paisagem:
+## Indicadores de qualidade — v1.0.0
+
+### Auditoria Lighthouse
+
+Auditoria final realizada em 03/12/2026 na aplicação publicada
+no GitHub Pages, após a implementação do modo paisagem.
 
 | Categoria | Mobile | Desktop |
 |---|---:|---:|
 | Performance | 100 | 100 |
-| Acessibilidade | 100 | 100 |
-| Boas práticas | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
 | SEO | 100 | 100 |
 
-As métricas representam medições realizadas em condições específicas de teste e poderão variar conforme o ambiente.
+Os resultados representam a mediana de três auditorias por
+dispositivo, totalizando seis execuções.
 
-Uma nova auditoria será realizada antes da release oficial.
+Todas as pontuações individuais atingiram 100 pontos.
+
+### Segurança e testes
+
+| Indicador | Resultado |
+|---|---|
+| Testes automatizados | 7/7 aprovados |
+| Testes de cálculos | 4/4 aprovados |
+| Testes da aplicação React | 3/3 aprovados |
+| Auditoria npm completa | 0 vulnerabilidades detectadas |
+| Auditoria npm de produção | 0 vulnerabilidades detectadas |
+| Compilação TypeScript | Aprovada |
+| Build de produção Vite | Aprovado |
+| Sintaxe do Service Worker | Aprovada |
+| Manifesto PWA | Válido |
+| Cache da aplicação | treadmillpro-v3 |
+| Integração contínua | Aprovada |
+| Deploy GitHub Pages | Aprovado |
+
+### Homologação funcional
+
+| Validação | Resultado |
+|---|---:|
+| Homologação funcional inicial | 19/19 |
+| Homologação em produção | 35/35 |
+| Instalação PWA Windows | 26/26 |
+| Homologação Android Redmi | 31/31 |
+| Modo paisagem | 34/34 |
+| Funcionamento offline | 39/39 |
+| Publicação da documentação | 27/27 |
+| Validação técnica final | 25/25 |
+
+### Ambientes homologados
+
+- Windows com Google Chrome.
+- Android Redmi com Google Chrome.
+- Aplicação instalada como PWA.
+- GitHub Pages com HTTPS.
+- Orientações retrato e paisagem.
+- Funcionamento online e offline.
+
+### Limitações da avaliação
+
+Os resultados refletem as condições e os ambientes testados.
+
+A pontuação máxima do Lighthouse não representa uma garantia
+absoluta de acessibilidade, desempenho ou segurança.
+
+A cobertura percentual dos testes automatizados ainda não
+foi medida. A instalação e execução em dispositivos iOS
+ainda não foram homologadas.
+
+Para informações adicionais, consulte a
+[documentação de testes](docs/TESTING.md).
+
 
 ## Integração e publicação contínuas
 

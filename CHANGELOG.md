@@ -2,13 +2,9 @@
 
 Todas as alterações relevantes do TreadmillPro serão documentadas neste arquivo.
 
-O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
-
 ## [Não publicado]
 
-## [1.0.0] — Aguardando release oficial
-
-Primeira versão estável planejada do TreadmillPro, contemplando a criação, o gerenciamento e a execução de treinos estruturados em esteiras.
+## [1.0.0] - 2026-12-03
 
 ### Adicionado
 
@@ -195,15 +191,30 @@ Primeira versão estável planejada do TreadmillPro, contemplando a criação, o
 | Validação | Resultado |
 |---|---|
 | Testes automatizados | 7/7 |
-| Última auditoria de dependências | 0 vulnerabilidades |
+| Auditoria de dependências | 0 vulnerabilidades detectadas |
+| Auditoria de produção | 0 vulnerabilidades detectadas |
 | Homologação funcional inicial | 19/19 |
 | Homologação em produção | 35/35 |
 | Instalação da PWA no Windows | 26/26 |
 | Homologação no Android Redmi | 31/31 |
 | Homologação do modo paisagem | 34/34 |
 | Homologação offline em produção | 39/39 |
+| Publicação da documentação | 27/27 |
+| Validação técnica final | 25/25 |
+| Build de produção | Aprovado |
 
-Os resultados representam as validações registradas durante o desenvolvimento. As verificações finais serão realizadas antes da publicação da release oficial.
+### Lighthouse final
+
+| Categoria | Mobile | Desktop |
+|---|---:|---:|
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+
+Auditoria realizada em 03/12/2026, com três execuções
+por dispositivo e todas as metas atingidas.
+
 
 ### Limitações conhecidas
 
