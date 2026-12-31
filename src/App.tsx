@@ -7,14 +7,21 @@ import type {
   WorkoutTemplate,
 } from './types/workout';
 import {
+  clearActiveWorkout,
+  clearPendingSession,
+  loadActiveWorkout,
   loadHistory,
+  loadPendingSession,
   loadSoundEnabled,
   loadWorkouts,
   resetWorkoutsToPresets,
   saveHistory,
+  saveActiveWorkout,
+  savePendingSession,
   saveSoundEnabled,
   saveWorkouts,
 } from './utils/storage';
+import type { ActiveWorkoutState } from './utils/workoutProgress';
 import { WorkoutList } from './components/WorkoutList';
 import { WorkoutBuilder } from './components/WorkoutBuilder';
 import { TreadmillPlayer } from './components/TreadmillPlayer';
@@ -22,15 +29,18 @@ import { WorkoutSummary } from './components/WorkoutSummary';
 import { WorkoutHistory } from './components/WorkoutHistory';
 
 export function App() {
-  const [view, setView] = useState<AppView>('workouts');
+  const [restoredWorkout] = useState(() => loadActiveWorkout());
+  const [restoredSession] = useState(() => loadPendingSession());
+  const [view, setView] = useState<AppView>(() => restoredSession ? 'summary' : restoredWorkout ? 'player' : 'workouts');
   const [workouts, setWorkouts] = useState<WorkoutTemplate[]>(() => loadWorkouts());
   const [history, setHistory] = useState<WorkoutHistoryEntry[]>(() => loadHistory());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => loadSoundEnabled());
 
   const [editingWorkout, setEditingWorkout] = useState<WorkoutTemplate | null>(null);
-  const [activeWorkout, setActiveWorkout] = useState<WorkoutTemplate | null>(null);
+  const [activeWorkout, setActiveWorkout] = useState<WorkoutTemplate | null>(restoredSession ? null : restoredWorkout?.workout ?? null);
+  const [activeState, setActiveState] = useState<ActiveWorkoutState | null>(restoredSession ? null : restoredWorkout);
   const [completedSession, setCompletedSession] = useState<CompletedWorkoutSession | null>(
-    null
+    restoredSession
   );
 
   useEffect(() => {
@@ -46,6 +56,15 @@ export function App() {
   }, [soundEnabled]);
 
   const handleStartWorkout = (workout: WorkoutTemplate) => {
+    const state: ActiveWorkoutState = {
+      workout,
+      elapsedPerBlock: workout.blocks.map(() => 0),
+      currentIndex: 0,
+      isRunning: true,
+      anchorMs: Date.now(),
+    };
+    saveActiveWorkout(state);
+    setActiveState(state);
     setActiveWorkout(workout);
     setView('player');
   };
@@ -94,12 +113,16 @@ export function App() {
   };
 
   const handlePlayerComplete = (session: CompletedWorkoutSession) => {
+    savePendingSession(session);
+    clearActiveWorkout();
+    setActiveState(null);
     setActiveWorkout(null);
     setCompletedSession(session);
     setView('summary');
   };
 
   const handleSaveHistoryEntry = (entry: WorkoutHistoryEntry) => {
+    clearPendingSession();
     setHistory((prev) => [entry, ...prev]);
     setCompletedSession(null);
     setView('history');
@@ -118,10 +141,13 @@ export function App() {
     return (
       <TreadmillPlayer
         workout={activeWorkout}
+        initialState={activeState}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onComplete={handlePlayerComplete}
         onExit={() => {
+          clearActiveWorkout();
+          setActiveState(null);
           setActiveWorkout(null);
           setView('workouts');
         }}
@@ -201,6 +227,7 @@ export function App() {
             session={completedSession}
             onSaveToHistory={handleSaveHistoryEntry}
             onDiscard={() => {
+              clearPendingSession();
               setCompletedSession(null);
               setView('workouts');
             }}

@@ -24,10 +24,13 @@ import {
 } from '../utils/calculations';
 import { workoutAudio } from '../utils/audio';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { saveActiveWorkout } from '../utils/storage';
+import { getWorkoutProgress, type ActiveWorkoutState } from '../utils/workoutProgress';
 import { PhaseChart } from './PhaseChart';
 
 interface TreadmillPlayerProps {
   workout: WorkoutTemplate;
+  initialState: ActiveWorkoutState | null;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onComplete: (session: CompletedWorkoutSession) => void;
@@ -36,6 +39,7 @@ interface TreadmillPlayerProps {
 
 export function TreadmillPlayer({
   workout,
+  initialState,
   soundEnabled,
   onToggleSound,
   onComplete,
@@ -47,18 +51,18 @@ export function TreadmillPlayer({
     [blocks]
   );
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const initialRemaining = blocks[0] ? getBlockDurationSeconds(blocks[0]) : 0;
-  const [remainingSeconds, setRemainingSeconds] = useState(initialRemaining);
-  const remainingRef = useRef(initialRemaining);
-  const [isRunning, setIsRunning] = useState(true);
+  const modelRef = useRef<ActiveWorkoutState>(initialState ?? {
+    workout, elapsedPerBlock: blocks.map(() => 0), currentIndex: 0, isRunning: true, anchorMs: Date.now(),
+  });
+  const initialProgress = useMemo(() => getWorkoutProgress(modelRef.current, Date.now()), []);
+  const [currentIndex, setCurrentIndex] = useState(initialProgress.currentIndex);
+  const [remainingSeconds, setRemainingSeconds] = useState(initialProgress.remainingSeconds);
+  const [isRunning, setIsRunning] = useState(modelRef.current.isRunning);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   // Track exact elapsed seconds per block index for accurate post-workout distance/pace
-  const [elapsedPerBlock, setElapsedPerBlock] = useState<number[]>(() =>
-    blocks.map(() => 0)
-  );
-  const elapsedRef = useRef<number[]>(blocks.map(() => 0));
+  const [elapsedPerBlock, setElapsedPerBlock] = useState<number[]>(initialProgress.counts);
+  const elapsedRef = useRef<number[]>(initialProgress.counts);
   const completedRef = useRef(false);
 
   const wakeLock = useWakeLock(isRunning);
@@ -86,7 +90,7 @@ export function TreadmillPlayer({
   );
 
   const finishWorkout = useCallback(
-    (counts: number[], playFanfare: boolean) => {
+    (counts: number[], playFanfare: boolean, completedAtMs = Date.now()) => {
       if (completedRef.current) return;
       completedRef.current = true;
       setIsRunning(false);
@@ -96,7 +100,7 @@ export function TreadmillPlayer({
       onComplete({
         workoutId: workout.id,
         workoutTitle: workout.title,
-        completedAt: new Date().toISOString(),
+        completedAt: new Date(completedAtMs).toISOString(),
         blockLogs: buildSessionLogs(counts),
         totalBlocksCount: blocks.length,
       });
@@ -109,84 +113,81 @@ export function TreadmillPlayer({
     workoutAudio.unlock();
   }, []);
 
-  // Main countdown timer loop (1s tick)
+  const syncProgress = useCallback(() => {
+    if (completedRef.current) return;
+    const model = modelRef.current;
+    const progress = getWorkoutProgress(model, Date.now());
+    const advancedOneSecond = progress.counts.reduce((sum, n) => sum + n, 0) -
+      elapsedRef.current.reduce((sum, n) => sum + n, 0) === 1;
+    if (model.isRunning && soundEnabled && document.visibilityState === 'visible' && advancedOneSecond) {
+      if (progress.complete) workoutAudio.playCompletionFanfare();
+      else if (progress.currentIndex !== currentIndex) workoutAudio.playTransitionChime();
+      else if (progress.remainingSeconds > 0 && progress.remainingSeconds <= 5) {
+        workoutAudio.playCountdownBeep(progress.remainingSeconds);
+      }
+    }
+    elapsedRef.current = progress.counts;
+    setElapsedPerBlock(progress.counts);
+    setCurrentIndex(progress.currentIndex);
+    setRemainingSeconds(progress.remainingSeconds);
+    if (progress.complete) {
+      const remainingAtAnchor = model.workout.blocks.slice(model.currentIndex).reduce((sum, block, offset) =>
+        sum + getBlockDurationSeconds(block) - (offset === 0 ? model.elapsedPerBlock[model.currentIndex] ?? 0 : 0), 0);
+      finishWorkout(progress.counts, false, model.anchorMs + remainingAtAnchor * 1000);
+    }
+  }, [currentIndex, finishWorkout, soundEnabled]);
+
   useEffect(() => {
-    if (!isRunning || !currentBlock || completedRef.current) return;
+    syncProgress();
+    if (!isRunning) return;
+    const timer = window.setInterval(syncProgress, 1000);
+    document.addEventListener('visibilitychange', syncProgress);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', syncProgress);
+    };
+  }, [isRunning, syncProgress]);
 
-    const timer = window.setInterval(() => {
-      // Record 1 second elapsed for the active block
-      const nextCounts = [...elapsedRef.current];
-      nextCounts[currentIndex] = (nextCounts[currentIndex] ?? 0) + 1;
-      elapsedRef.current = nextCounts;
-      setElapsedPerBlock(nextCounts);
-
-      const nextRemaining = remainingRef.current - 1;
-
-      if (nextRemaining > 0) {
-        if (nextRemaining <= 5 && soundEnabled) {
-          workoutAudio.playCountdownBeep(nextRemaining);
-        }
-        remainingRef.current = nextRemaining;
-        setRemainingSeconds(nextRemaining);
-        return;
-      }
-
-      // Phase reached 0 -> advance or finish
-      const nextIdx = currentIndex + 1;
-      if (nextIdx < blocks.length) {
-        if (soundEnabled) {
-          workoutAudio.playTransitionChime();
-        }
-        const nextBlockSeconds = getBlockDurationSeconds(blocks[nextIdx]);
-        remainingRef.current = nextBlockSeconds;
-        setCurrentIndex(nextIdx);
-        setRemainingSeconds(nextBlockSeconds);
-        return;
-      }
-
-      // Completed all blocks
-      remainingRef.current = 0;
-      setRemainingSeconds(0);
-      finishWorkout(nextCounts, true);
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [blocks, currentBlock, currentIndex, finishWorkout, isRunning, soundEnabled]);
+  const commitModel = (state: ActiveWorkoutState) => {
+    modelRef.current = state;
+    saveActiveWorkout(state);
+    setIsRunning(state.isRunning);
+    const progress = getWorkoutProgress(state, Date.now());
+    elapsedRef.current = progress.counts;
+    setElapsedPerBlock(progress.counts);
+    setCurrentIndex(progress.currentIndex);
+    setRemainingSeconds(progress.remainingSeconds);
+  };
 
   const handleTogglePlay = () => {
     workoutAudio.unlock();
-    setIsRunning((prev) => !prev);
+    const now = Date.now();
+    const progress = getWorkoutProgress(modelRef.current, now);
+    commitModel({ ...modelRef.current, elapsedPerBlock: progress.counts,
+      currentIndex: progress.currentIndex, isRunning: !modelRef.current.isRunning, anchorMs: now });
   };
 
   const handleRestart = () => {
     workoutAudio.unlock();
     completedRef.current = false;
     const resetCounts = blocks.map(() => 0);
-    const firstBlockSeconds = blocks[0] ? getBlockDurationSeconds(blocks[0]) : 0;
-    elapsedRef.current = resetCounts;
-    remainingRef.current = firstBlockSeconds;
-    setElapsedPerBlock(resetCounts);
-    setCurrentIndex(0);
-    setRemainingSeconds(firstBlockSeconds);
-    setIsRunning(false);
+    commitModel({ workout, elapsedPerBlock: resetCounts, currentIndex: 0, isRunning: false, anchorMs: Date.now() });
     setShowExitConfirm(false);
   };
 
   const handleSkipBlock = () => {
     workoutAudio.unlock();
-    const nextIdx = currentIndex + 1;
+    const now = Date.now();
+    const progress = getWorkoutProgress(modelRef.current, now);
+    const nextIdx = progress.currentIndex + 1;
     if (nextIdx < blocks.length) {
       if (soundEnabled) {
         workoutAudio.playTransitionChime();
       }
-      const nextBlockSeconds = getBlockDurationSeconds(blocks[nextIdx]);
-      remainingRef.current = nextBlockSeconds;
-      setCurrentIndex(nextIdx);
-      setRemainingSeconds(nextBlockSeconds);
+      commitModel({ ...modelRef.current, elapsedPerBlock: progress.counts,
+        currentIndex: nextIdx, anchorMs: now });
     } else {
-      remainingRef.current = 0;
-      setRemainingSeconds(0);
-      finishWorkout(elapsedRef.current, true);
+      finishWorkout(progress.counts, true);
     }
   };
 
@@ -195,7 +196,10 @@ export function TreadmillPlayer({
       onExit();
       return;
     }
-    setIsRunning(false);
+    const now = Date.now();
+    const progress = getWorkoutProgress(modelRef.current, now);
+    commitModel({ ...modelRef.current, elapsedPerBlock: progress.counts,
+      currentIndex: progress.currentIndex, isRunning: false, anchorMs: now });
     setShowExitConfirm(true);
   };
 
@@ -303,7 +307,7 @@ export function TreadmillPlayer({
               className="btn btn-sm"
               onClick={() => {
                 setShowExitConfirm(false);
-                setIsRunning(true);
+                commitModel({ ...modelRef.current, isRunning: true, anchorMs: Date.now() });
               }}
             >
               Continuar

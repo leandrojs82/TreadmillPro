@@ -149,4 +149,54 @@ describe('TreadmillPro App', () => {
     fireEvent.click(screen.getByRole('button', { name: /Pular bloco atual/i }));
     expect(screen.getByTestId('player-speed')).toHaveTextContent('8.5');
   });
+
+  it('catches up across phases after the page was suspended without timer callbacks', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    localStorage.setItem('treadmillpro.workouts.v1', JSON.stringify([{
+      id: 'short', title: 'Curto', maxDurationMinutes: 5,
+      blocks: [
+        { id: 'one', type: 'Tiro', speed: 10, durationMinutes: 0, durationSeconds: 10, incline: 0 },
+        { id: 'two', type: 'Corrida', speed: 6, durationMinutes: 0, durationSeconds: 20, incline: 0 },
+      ],
+    }]));
+    const mounted = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar Treino/i }));
+    vi.setSystemTime(new Date('2026-01-01T10:00:15Z'));
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(screen.getByTestId('player-speed')).toHaveTextContent('6.0');
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:15');
+    fireEvent.click(screen.getByRole('button', { name: /Pausar treino/i }));
+    vi.setSystemTime(new Date('2026-01-01T10:01:00Z'));
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:15');
+    mounted.unmount();
+    render(<App />);
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:15');
+    fireEvent.click(screen.getByRole('button', { name: /Retomar treino/i }));
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByTestId('player-countdown')).toHaveTextContent('00:14');
+  });
+
+  it('restores a completed hidden workout to the summary after reopening', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    localStorage.setItem('treadmillpro.workouts.v1', JSON.stringify([{
+      id: 'short', title: 'Curto', maxDurationMinutes: 5,
+      blocks: [{ id: 'one', type: 'Tiro', speed: 10, durationMinutes: 0, durationSeconds: 10, incline: 0 }],
+    }]));
+    const first = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar Treino/i }));
+    first.unmount();
+    vi.setSystemTime(new Date('2026-01-01T10:01:00Z'));
+    const reopened = render(<App />);
+    expect(screen.getByText('Treino Concluído!')).toBeInTheDocument();
+    expect(screen.getByText('Curto · 1 de 1 blocos executados')).toBeInTheDocument();
+    reopened.unmount();
+    render(<App />);
+    expect(screen.getByText('Treino Concluído!')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Salvar no Histórico/i }));
+    expect(screen.getByText('Histórico de Treinos')).toBeInTheDocument();
+    expect(localStorage.getItem('treadmillpro.pendingSession.v1')).toBeNull();
+  });
 });

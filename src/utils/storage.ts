@@ -1,9 +1,54 @@
 import { PRESET_WORKOUTS } from '../data/presets';
-import type { WorkoutHistoryEntry, WorkoutTemplate } from '../types/workout';
+import type { CompletedWorkoutSession, WorkoutHistoryEntry, WorkoutTemplate } from '../types/workout';
+import type { ActiveWorkoutState } from './workoutProgress';
 
 const WORKOUTS_STORAGE_KEY = 'treadmillpro.workouts.v1';
 const HISTORY_STORAGE_KEY = 'treadmillpro.history.v1';
 const SOUND_PREF_STORAGE_KEY = 'treadmillpro.soundEnabled.v1';
+const ACTIVE_WORKOUT_STORAGE_KEY = 'treadmillpro.activeWorkout.v1';
+const PENDING_SESSION_STORAGE_KEY = 'treadmillpro.pendingSession.v1';
+
+export function loadActiveWorkout(): ActiveWorkoutState | null {
+  try {
+    const raw = localStorage.getItem(ACTIVE_WORKOUT_STORAGE_KEY);
+    if (!raw) return null;
+    const state: ActiveWorkoutState = JSON.parse(raw);
+    if (!state?.workout?.blocks?.length || !Array.isArray(state.elapsedPerBlock) ||
+      !Number.isInteger(state.currentIndex) || state.currentIndex < 0 ||
+      state.currentIndex >= state.workout.blocks.length ||
+      !Number.isFinite(state.anchorMs) || typeof state.isRunning !== 'boolean') return null;
+    return state;
+  } catch {
+    return null;
+  }
+}
+
+export function saveActiveWorkout(state: ActiveWorkoutState): void {
+  try { localStorage.setItem(ACTIVE_WORKOUT_STORAGE_KEY, JSON.stringify(state)); } catch { /* Ignore storage errors */ }
+}
+
+export function clearActiveWorkout(): void {
+  try { localStorage.removeItem(ACTIVE_WORKOUT_STORAGE_KEY); } catch { /* Ignore storage errors */ }
+}
+
+export function loadPendingSession(): CompletedWorkoutSession | null {
+  try {
+    const raw = localStorage.getItem(PENDING_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const session: CompletedWorkoutSession = JSON.parse(raw);
+    return session?.workoutId && Array.isArray(session.blockLogs) ? session : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingSession(session: CompletedWorkoutSession): void {
+  try { localStorage.setItem(PENDING_SESSION_STORAGE_KEY, JSON.stringify(session)); } catch { /* Ignore storage errors */ }
+}
+
+export function clearPendingSession(): void {
+  try { localStorage.removeItem(PENDING_SESSION_STORAGE_KEY); } catch { /* Ignore storage errors */ }
+}
 
 function clonePresets(): WorkoutTemplate[] {
   return PRESET_WORKOUTS.map((workout) => ({
