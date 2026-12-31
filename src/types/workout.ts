@@ -7,9 +7,14 @@ export const PHASE_TYPES: PhaseType[] = [
   'Desaquecimento',
 ];
 
+export interface CustomPhase {
+  id: string;
+  name: string;
+}
+
 export interface WorkoutBlock {
   id: string;
-  type: PhaseType;
+  type: string;
   speed: number;
   durationMinutes: number;
   durationSeconds: number;
@@ -25,7 +30,7 @@ export interface WorkoutTemplate {
 
 export interface BlockExecutionLog {
   blockId: string;
-  type: PhaseType;
+  type: string;
   speed: number;
   incline: number;
   plannedSeconds: number;

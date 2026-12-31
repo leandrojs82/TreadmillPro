@@ -1,5 +1,5 @@
 import type { WorkoutBlock } from '../types/workout';
-import { getBlockDurationSeconds, PHASE_THEMES } from '../utils/calculations';
+import { getBlockDurationSeconds, getPhaseTheme } from '../utils/calculations';
 
 interface PhaseChartProps {
   blocks: WorkoutBlock[];
@@ -20,7 +20,7 @@ export function PhaseChart({ blocks, activeIndex }: PhaseChartProps) {
         const secs = getBlockDurationSeconds(block);
         const widthPct = Math.max((secs / totalSeconds) * 100, 3);
         const heightPct = Math.max(38, Math.min(100, Math.round((block.speed / maxSpeed) * 100)));
-        const theme = PHASE_THEMES[block.type];
+        const theme = getPhaseTheme(block.type);
         const isDone = activeIndex !== undefined && index < activeIndex;
         const isCurrent = activeIndex === index;
 

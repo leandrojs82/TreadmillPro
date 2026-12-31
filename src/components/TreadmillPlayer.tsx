@@ -19,8 +19,8 @@ import type {
 import {
   formatTimeMMSS,
   getBlockDurationSeconds,
+  getPhaseTheme,
   getWorkoutTotalDurationSeconds,
-  PHASE_THEMES,
 } from '../utils/calculations';
 import { workoutAudio } from '../utils/audio';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -207,7 +207,7 @@ export function TreadmillPlayer({
     return null;
   }
 
-  const theme = PHASE_THEMES[currentBlock.type];
+  const theme = getPhaseTheme(currentBlock.type);
   const isWarningWindow = remainingSeconds <= 10 && remainingSeconds > 0;
   const isFinalCountdown = remainingSeconds <= 5 && remainingSeconds > 0;
 
@@ -401,7 +401,7 @@ export function TreadmillPlayer({
                 fontWeight: 800,
               }}
             >
-              <span className={`pill ${PHASE_THEMES[nextBlock.type].badgeClass}`}>
+              <span className={`pill ${getPhaseTheme(nextBlock.type).badgeClass}`}>
                 {nextBlock.type}
               </span>
               <span className="tabular-nums" style={{ fontSize: '1.08rem' }}>

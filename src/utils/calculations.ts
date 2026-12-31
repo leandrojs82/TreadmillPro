@@ -101,7 +101,7 @@ export function formatDistance(km: number): string {
 }
 
 export interface PhaseTheme {
-  label: PhaseType;
+  label: string;
   accentHex: string;
   badgeClass: string;
   borderClass: string;
@@ -148,3 +148,19 @@ export const PHASE_THEMES: Record<PhaseType, PhaseTheme> = {
     textClass: 'phase-text-cooldown',
   },
 };
+
+const CUSTOM_PHASE_THEME: PhaseTheme = {
+  label: 'Personalizada',
+  accentHex: '#a78bfa',
+  badgeClass: 'phase-badge-custom',
+  borderClass: 'phase-border-custom',
+  surfaceClass: 'phase-surface-custom',
+  barClass: 'phase-bar-custom',
+  textClass: 'phase-text-custom',
+};
+
+export function getPhaseTheme(type: string): PhaseTheme {
+  return Object.prototype.hasOwnProperty.call(PHASE_THEMES, type)
+    ? PHASE_THEMES[type as PhaseType]
+    : CUSTOM_PHASE_THEME;
+}

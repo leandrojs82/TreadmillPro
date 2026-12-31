@@ -10,15 +10,16 @@ import {
   Save,
   Trash2,
 } from 'lucide-react';
-import { PHASE_TYPES, type PhaseType, type WorkoutBlock, type WorkoutTemplate } from '../types/workout';
+import { PHASE_TYPES, type CustomPhase, type PhaseType, type WorkoutBlock, type WorkoutTemplate } from '../types/workout';
 import {
   formatDistance,
   formatTimeMMSS,
   getBlockDurationSeconds,
   getWorkoutEstimatedDistanceKm,
   getWorkoutTotalDurationSeconds,
-  PHASE_THEMES,
+  getPhaseTheme,
 } from '../utils/calculations';
+import { loadCustomPhases, saveCustomPhases } from '../utils/storage';
 import { PhaseChart } from './PhaseChart';
 
 interface WorkoutBuilderProps {
@@ -31,14 +32,16 @@ function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function createDefaultBlock(type: PhaseType = 'Corrida'): WorkoutBlock {
+function createDefaultBlock(type: string = 'Corrida'): WorkoutBlock {
   const defaults: Record<PhaseType, { speed: number; min: number; sec: number; incline: number }> = {
     Aquecimento: { speed: 5.5, min: 5, sec: 0, incline: 1 },
     Corrida: { speed: 8.5, min: 5, sec: 0, incline: 1 },
     Tiro: { speed: 12.0, min: 2, sec: 0, incline: 2 },
     Desaquecimento: { speed: 5.0, min: 4, sec: 0, incline: 0 },
   };
-  const d = defaults[type];
+  const d = Object.prototype.hasOwnProperty.call(defaults, type)
+    ? defaults[type as PhaseType]
+    : { speed: 0, min: 0, sec: 0, incline: 0 };
   return {
     id: createId('block'),
     type,
@@ -51,6 +54,13 @@ function createDefaultBlock(type: PhaseType = 'Corrida'): WorkoutBlock {
 
 export function WorkoutBuilder({ initialWorkout, onSave, onCancel }: WorkoutBuilderProps) {
   const isEditing = Boolean(initialWorkout);
+  const [customPhases, setCustomPhases] = useState<CustomPhase[]>(loadCustomPhases);
+  const [showPhaseManager, setShowPhaseManager] = useState(false);
+  const [newPhaseName, setNewPhaseName] = useState('');
+  const [editingPhaseId, setEditingPhaseId] = useState<string | null>(null);
+  const [editingPhaseName, setEditingPhaseName] = useState('');
+  const [deletingPhaseId, setDeletingPhaseId] = useState<string | null>(null);
+  const [phaseError, setPhaseError] = useState('');
 
   const [title, setTitle] = useState(initialWorkout?.title ?? '');
   const [maxDurationMinutes, setMaxDurationMinutes] = useState<number>(
@@ -93,8 +103,49 @@ export function WorkoutBuilder({ initialWorkout, onSave, onCancel }: WorkoutBuil
     );
   };
 
-  const addBlock = (type: PhaseType) => {
+  const addBlock = (type: string) => {
     setBlocks((prev) => [...prev, createDefaultBlock(type)]);
+  };
+
+  const persistPhases = (next: CustomPhase[]) => {
+    setCustomPhases(next);
+    saveCustomPhases(next);
+  };
+
+  const validPhaseName = (value: string, exceptId?: string) => {
+    const name = value.trim();
+    if (!name) return 'Informe o nome da fase.';
+    const normalized = name.toLocaleLowerCase('pt-BR');
+    if (PHASE_TYPES.some((phase) => phase.toLocaleLowerCase('pt-BR') === normalized) ||
+      customPhases.some((phase) => phase.id !== exceptId && phase.name.toLocaleLowerCase('pt-BR') === normalized)) {
+      return 'Já existe uma fase com esse nome.';
+    }
+    return '';
+  };
+
+  const createPhase = () => {
+    const error = validPhaseName(newPhaseName);
+    setPhaseError(error);
+    if (error) return;
+    const name = newPhaseName.trim();
+    persistPhases([...customPhases, { id: createId('phase'), name }]);
+    addBlock(name);
+    setNewPhaseName('');
+    setShowPhaseManager(false);
+  };
+
+  const renamePhase = (id: string) => {
+    const error = validPhaseName(editingPhaseName, id);
+    setPhaseError(error);
+    if (error) return;
+    persistPhases(customPhases.map((phase) => phase.id === id ? { ...phase, name: editingPhaseName.trim() } : phase));
+    setEditingPhaseId(null);
+    setEditingPhaseName('');
+  };
+
+  const deletePhase = (id: string) => {
+    persistPhases(customPhases.filter((phase) => phase.id !== id));
+    setDeletingPhaseId(null);
   };
 
   const duplicateBlock = (index: number) => {
@@ -267,15 +318,76 @@ export function WorkoutBuilder({ initialWorkout, onSave, onCancel }: WorkoutBuil
                 <button
                   key={phase}
                   type="button"
-                  className={`btn btn-sm ${PHASE_THEMES[phase].badgeClass}`}
+                  className={`btn btn-sm ${getPhaseTheme(phase).badgeClass}`}
                   onClick={() => addBlock(phase)}
                 >
                   <Plus size={14} />
                   {phase}
                 </button>
               ))}
+              {customPhases.map((phase) => (
+                <button key={phase.id} type="button"
+                  className={`btn btn-sm ${getPhaseTheme(phase.name).badgeClass}`}
+                  onClick={() => addBlock(phase.name)}>
+                  <Plus size={14} />{phase.name}
+                </button>
+              ))}
+              <button type="button" className="btn btn-sm" onClick={() => {
+                setShowPhaseManager((open) => !open);
+                setPhaseError('');
+              }}>
+                <Plus size={14} />Nova fase
+              </button>
             </div>
           </div>
+
+          {showPhaseManager && (
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <h3 style={{ margin: 0 }}>Fases personalizadas</h3>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'end' }}>
+                <label className="field-label" style={{ flex: '1 1 200px' }}>
+                  Nome da nova fase
+                  <input className="input" type="text" maxLength={40} value={newPhaseName}
+                    onChange={(event) => { setNewPhaseName(event.target.value); setPhaseError(''); }}
+                    onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); createPhase(); } }} />
+                </label>
+                <button type="button" className="btn btn-primary btn-sm" onClick={createPhase}>Cadastrar e adicionar</button>
+              </div>
+              {phaseError && <p role="alert" style={{ margin: 0, color: '#fca5a5' }}>{phaseError}</p>}
+              {customPhases.map((phase) => (
+                <div key={phase.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  {editingPhaseId === phase.id ? (
+                    <>
+                      <input className="input" aria-label={`Novo nome de ${phase.name}`} type="text"
+                        maxLength={40} value={editingPhaseName}
+                        onChange={(event) => { setEditingPhaseName(event.target.value); setPhaseError(''); }}
+                        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); renamePhase(phase.id); } }} />
+                      <button type="button" className="btn btn-sm" onClick={() => renamePhase(phase.id)}>Salvar nome</button>
+                      <button type="button" className="btn btn-sm" onClick={() => setEditingPhaseId(null)}>Cancelar</button>
+                    </>
+                  ) : deletingPhaseId === phase.id ? (
+                    <>
+                      <span>Excluir {phase.name} do catálogo?</span>
+                      <button type="button" className="btn btn-sm btn-danger" onClick={() => deletePhase(phase.id)}>Confirmar exclusão</button>
+                      <button type="button" className="btn btn-sm" onClick={() => setDeletingPhaseId(null)}>Cancelar</button>
+                    </>
+                  ) : (
+                    <>
+                      <span className={`pill ${getPhaseTheme(phase.name).badgeClass}`}>{phase.name}</span>
+                      <button type="button" className="btn btn-sm" aria-label={`Editar fase ${phase.name}`}
+                        onClick={() => { setEditingPhaseId(phase.id); setEditingPhaseName(phase.name); setPhaseError(''); }}>
+                        Editar
+                      </button>
+                      <button type="button" className="btn btn-sm btn-danger" aria-label={`Excluir fase ${phase.name}`}
+                        onClick={() => setDeletingPhaseId(phase.id)}>
+                        Excluir
+                      </button>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           {blocks.length === 0 ? (
             <div className="card empty-state">
@@ -285,7 +397,7 @@ export function WorkoutBuilder({ initialWorkout, onSave, onCancel }: WorkoutBuil
             </div>
           ) : (
             blocks.map((block, index) => {
-              const theme = PHASE_THEMES[block.type];
+              const theme = getPhaseTheme(block.type);
               const blockSeconds = getBlockDurationSeconds(block);
 
               return (
@@ -362,7 +474,7 @@ export function WorkoutBuilder({ initialWorkout, onSave, onCancel }: WorkoutBuil
                         className="input"
                         value={block.type}
                         onChange={(e) =>
-                          updateBlock(block.id, { type: e.target.value as PhaseType })
+                          updateBlock(block.id, { type: e.target.value })
                         }
                       >
                         {PHASE_TYPES.map((phase) => (
@@ -370,6 +482,13 @@ export function WorkoutBuilder({ initialWorkout, onSave, onCancel }: WorkoutBuil
                             {phase}
                           </option>
                         ))}
+                        {customPhases.map((phase) => (
+                          <option key={phase.id} value={phase.name}>{phase.name}</option>
+                        ))}
+                        {!PHASE_TYPES.some((phase) => phase === block.type) &&
+                          !customPhases.some((phase) => phase.name === block.type) && (
+                            <option value={block.type}>{block.type}</option>
+                          )}
                       </select>
                     </label>
 

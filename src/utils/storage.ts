@@ -1,5 +1,5 @@
 import { PRESET_WORKOUTS } from '../data/presets';
-import type { CompletedWorkoutSession, WorkoutHistoryEntry, WorkoutTemplate } from '../types/workout';
+import type { CompletedWorkoutSession, CustomPhase, WorkoutHistoryEntry, WorkoutTemplate } from '../types/workout';
 import type { ActiveWorkoutState } from './workoutProgress';
 
 const WORKOUTS_STORAGE_KEY = 'treadmillpro.workouts.v1';
@@ -7,6 +7,25 @@ const HISTORY_STORAGE_KEY = 'treadmillpro.history.v1';
 const SOUND_PREF_STORAGE_KEY = 'treadmillpro.soundEnabled.v1';
 const ACTIVE_WORKOUT_STORAGE_KEY = 'treadmillpro.activeWorkout.v1';
 const PENDING_SESSION_STORAGE_KEY = 'treadmillpro.pendingSession.v1';
+const CUSTOM_PHASES_STORAGE_KEY = 'treadmillpro.customPhases.v1';
+
+export function loadCustomPhases(): CustomPhase[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PHASES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is CustomPhase =>
+      typeof item?.id === 'string' && typeof item?.name === 'string' && item.name.trim().length > 0
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPhases(phases: CustomPhase[]): void {
+  try { localStorage.setItem(CUSTOM_PHASES_STORAGE_KEY, JSON.stringify(phases)); } catch { /* Ignore storage errors */ }
+}
 
 export function loadActiveWorkout(): ActiveWorkoutState | null {
   try {

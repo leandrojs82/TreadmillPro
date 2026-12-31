@@ -430,6 +430,11 @@ button {
   color: #c7d2fe;
   border: 1px solid rgba(129, 140, 248, 0.38);
 }
+.phase-badge-custom {
+  background: rgba(167, 139, 250, 0.17);
+  color: #ddd6fe;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+}
 
 .phase-bar-warmup {
   background: var(--phase-warmup);
@@ -442,6 +447,12 @@ button {
 }
 .phase-bar-cooldown {
   background: var(--phase-cooldown);
+}
+.phase-bar-custom { background: #a78bfa; }
+.phase-text-custom { color: #a78bfa; }
+.phase-surface-custom {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.15), 0 24px 60px rgba(167, 139, 250, 0.08);
 }
 
 .phase-text-warmup {

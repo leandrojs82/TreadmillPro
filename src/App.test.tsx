@@ -199,4 +199,59 @@ describe('TreadmillPro App', () => {
     expect(screen.getByText('Histórico de Treinos')).toBeInTheDocument();
     expect(localStorage.getItem('treadmillpro.pendingSession.v1')).toBeNull();
   });
+
+  it('creates, reuses, renames and deletes a custom phase without changing saved workouts', () => {
+    const app = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Novo Treino/i }));
+    fireEvent.change(screen.getByPlaceholderText('Ex: Pirâmide 30 min'), {
+      target: { value: 'Treino com subida' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Nova fase' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome da nova fase' }), {
+      target: { value: 'Subida leve' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar e adicionar' }));
+    expect(screen.getByRole('heading', { name: 'Fases do Treino (4)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subida leve' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Salvar Treino/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Nova fase' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome da nova fase' }), {
+      target: { value: 'subida LEVE' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar e adicionar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Já existe uma fase com esse nome.');
+    expect(screen.getByRole('heading', { name: 'Fases do Treino (4)' })).toBeInTheDocument();
+
+    const customBlock = screen.getAllByRole('combobox').at(-1)?.closest('.block-editor-card');
+    expect(customBlock).not.toBeNull();
+    const numbers = customBlock!.querySelectorAll<HTMLInputElement>('input[type="number"]');
+    fireEvent.change(numbers[0], { target: { value: '5' } });
+    fireEvent.change(numbers[1], { target: { value: '1' } });
+    fireEvent.change(numbers[3], { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar Treino/i }));
+    expect(JSON.parse(localStorage.getItem('treadmillpro.workouts.v1')!)[0].blocks[3].type).toBe('Subida leve');
+
+    app.unmount();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Novo Treino/i }));
+    expect(screen.getByRole('button', { name: 'Subida leve' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Nova fase' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Editar fase Subida leve' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Novo nome de Subida leve' }), {
+      target: { value: 'Subida forte' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar nome' }));
+    expect(screen.getByRole('button', { name: 'Subida forte' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('treadmillpro.workouts.v1')!)[0].blocks[3].type).toBe('Subida leve');
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir fase Subida forte' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar exclusão' }));
+    expect(screen.queryByRole('button', { name: 'Subida forte' })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('treadmillpro.workouts.v1')!)[0].blocks[3].type).toBe('Subida leve');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Treino com subida' }));
+    expect(screen.getAllByRole('combobox').at(-1)).toHaveValue('Subida leve');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Iniciar Treino/i })[0]);
+    expect(screen.getByTestId('treadmill-player')).toBeInTheDocument();
+  });
 });
